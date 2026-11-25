@@ -470,7 +470,6 @@ private struct ProviderEditorView: View {
                         }
                         .buttonStyle(.glass)
                         .controlSize(.small)
-                        .foregroundStyle(Palette.secondaryInk)
                         .help("Fill the base URL and model fields from ~/.claude/settings.json without importing any secret.")
 
                         Text("Only base URL and model fields are imported.")

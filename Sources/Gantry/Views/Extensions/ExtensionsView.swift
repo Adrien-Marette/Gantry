@@ -204,7 +204,6 @@ struct ExtensionsPillButton: View {
     var title: String
     var systemName: String?
     var prominent: Bool = false
-    var tint: Color = Palette.accent
     var isBusy: Bool = false
     var action: () -> Void
 
@@ -213,7 +212,7 @@ struct ExtensionsPillButton: View {
             if prominent {
                 Button(action: action) { label }
                     .buttonStyle(.glassProminent)
-                    .tint(tint)
+                    .tint(Palette.accent)
             } else {
                 Button(action: action) { label }
                     .buttonStyle(.glass)
@@ -236,7 +235,9 @@ struct ExtensionsPillButton: View {
             Text(title)
                 .font(Typo.captionMedium)
         }
-        .foregroundStyle(prominent ? Palette.onAccent : Palette.secondaryInk)
+        // The window's accent tint fills every glass pill, so the label is
+        // always content-on-accent, whether the pill is prominent or not.
+        .foregroundStyle(Palette.onAccent)
     }
 }
 

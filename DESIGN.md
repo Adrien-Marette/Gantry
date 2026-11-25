@@ -155,6 +155,9 @@ gradient, highlight, shadow, or ornamental stroke on top of glass. The single
 accepted stroke is the accent focus ring drawn around the composer's glass
 shape; do not introduce more. Do not stack arbitrary glass panels on content.
 
+The window tint fills glass buttons with the accent, so their labels stay
+system-styled or use `onAccent`; never set a neutral ink on a glass button.
+
 ### Content: flat surfaces
 
 - `surfaceCard(radius:strong:)` — flat neutral fill plus a hairline. Use for

@@ -111,7 +111,9 @@ struct ExtensionsBrowseView: View {
                     Text("Favorites")
                         .font(Typo.micro)
                 }
-                .foregroundStyle(favoritesOnly ? Palette.accent : Palette.secondaryInk)
+                // The glass pill is accent-filled by the window tint; the
+                // filled vs outlined star carries the on/off state.
+                .foregroundStyle(Palette.onAccent)
             }
             .buttonStyle(.glass)
             .controlSize(.small)

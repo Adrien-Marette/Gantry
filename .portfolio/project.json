@@ -1,0 +1,49 @@
+{
+  "title": "Gantry",
+  "tagline": "A native macOS workspace for Claude Code",
+  "summary": "Gantry is a native macOS workspace for Claude Code, built with SwiftUI and Liquid Glass. It runs the claude CLI as a persistent child process per conversation, renders messages, tool activity, and permission prompts natively, and adds AI provider profiles, GitHub/GitLab/Gitea plugins, Claude Code extension management, session review and commits, cross-conversation search, and optional Graphify knowledge graphs — while keeping secrets in the macOS Keychain and every permission decision with the user.",
+  "stack": ["Swift", "SwiftUI", "macOS", "Claude Code"],
+  "year": 2026,
+  "featured": true,
+  "cover": "images/screenshot-welcome.jpg",
+  "coverAlt": "Welcome window from an earlier AdCode-branded build of Gantry, with an Open a project card and recent sessions",
+  "screenshots": [
+    {
+      "src": "images/screenshot-chat.jpg",
+      "alt": "Conversation view with a streaming Claude answer, tool activity rows, composer, and session inspector — earlier AdCode-branded build"
+    },
+    {
+      "src": "images/screenshot-permission.jpg",
+      "alt": "Permission card asking to allow a Write tool call, with Deny and Allow buttons and a file preview"
+    },
+    {
+      "src": "images/screenshot-providers.jpg",
+      "alt": "Providers settings page listing the built-in Claude Code provider, DeepSeek Gateway, and Anthropic API, with key status"
+    }
+  ],
+  "links": [
+    { "label": "GitHub", "href": "https://github.com/Adrien-Marette/Gantry" }
+  ],
+  "sections": [
+    {
+      "heading": "The problem",
+      "body": "Claude Code is powerful, but it lives in a terminal: the conversation, permission prompts, provider configuration, tool output, and session history all share one scrolling buffer. Gantry gives those same Claude Code sessions a calm, native macOS home instead of replacing the CLI."
+    },
+    {
+      "heading": "The approach",
+      "body": "Gantry runs the installed claude CLI as one persistent child process per chat over its bidirectional stream-json protocol, so replies stream live and follow-up messages stay in the same Claude Code conversation; sessions resume with --resume after relaunch. Permission requests surface as focused native cards that need an explicit allow or deny, provider profiles inject credentials into that child process only, and code-host plugins expose repository-scoped pull-request and CI tools through a local MCP bridge."
+    },
+    {
+      "heading": "Graphify knowledge graphs",
+      "body": "An optional local Graphify integration builds a project's code graph and gives chats whose project has one the graphify-mcp server automatically, so Claude can query the codebase graph without manual MCP setup. The Graphify page refreshes the graph, opens the generated graph.html, and runs queries inline; installation uses an exact uv command behind a confirmation sheet and never happens silently."
+    },
+    {
+      "heading": "Design",
+      "body": "The interface targets macOS 26 Liquid Glass: Apple's glassEffect and GlassEffectContainer for the sidebar and floating controls, with flat neutral content surfaces and a single terracotta accent reserved for selection, live work, focus, and the primary action. Streaming output is coalesced at roughly 60 fps, and the app keeps running in the menu bar when the window closes."
+    },
+    {
+      "heading": "Safety",
+      "body": "There is no auto-approval path: every permission request and structured question waits for the user. Provider API keys and code-host tokens live only in the macOS Keychain, code-host tokens are never passed to Claude Code or the MCP helper, and Review & Ship commits only the files the user reviewed, with Git hooks and signing intact, and never pushes."
+    }
+  ]
+}

@@ -18,6 +18,14 @@ public enum TranscriptImportPreference: String, CaseIterable, Codable, Identifia
     }
 }
 
+/// How Gantry removes a Claude Code transcript when its session is deleted.
+public enum TranscriptDeletionMode: Sendable {
+    /// Move the file to the macOS Trash so it stays recoverable.
+    case trash
+    /// Delete the file immediately. Used by tests so they never touch the Trash.
+    case permanent
+}
+
 /// Reads the JSONL transcripts Claude Code keeps under
 /// `~/.claude/projects/<encoded-path>/` and turns them into Gantry sessions.
 /// Imported sessions keep Claude Code's session ID so they continue with
@@ -71,6 +79,60 @@ public enum ClaudeTranscriptImporter {
         projectsDirectory
             .appendingPathComponent(encodedName(forProjectPath: projectPath), isDirectory: true)
             .appendingPathComponent("\(sessionID.uuidString.lowercased()).jsonl")
+    }
+
+    /// The transcript that exists on disk for a session, if any. Claude Code
+    /// has written both uppercase and lowercase UUID file names, so match the
+    /// UUID case-insensitively instead of guessing the spelling.
+    public static func existingTranscriptURL(
+        forProjectPath projectPath: String,
+        sessionID: UUID,
+        projectsDirectory: URL = projectsDirectory()
+    ) -> URL? {
+        let directory = projectsDirectory.appendingPathComponent(
+            encodedName(forProjectPath: projectPath),
+            isDirectory: true
+        )
+        let upper = directory.appendingPathComponent("\(sessionID.uuidString).jsonl")
+        let lower = transcriptURL(
+            forProjectPath: projectPath,
+            sessionID: sessionID,
+            projectsDirectory: projectsDirectory
+        )
+        if FileManager.default.fileExists(atPath: lower.path) { return lower }
+        if FileManager.default.fileExists(atPath: upper.path) { return upper }
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil
+        )) ?? []
+        return files.first { url in
+            url.pathExtension == "jsonl"
+                && UUID(uuidString: url.deletingPathExtension().lastPathComponent) == sessionID
+        }
+    }
+
+    /// Removes a session's transcript so Claude Code no longer lists it and a
+    /// later import cannot bring the deleted conversation back. Returns false
+    /// when the session has no transcript on disk yet.
+    @discardableResult
+    public static func deleteTranscript(
+        forProjectPath projectPath: String,
+        sessionID: UUID,
+        projectsDirectory: URL = projectsDirectory(),
+        mode: TranscriptDeletionMode = .trash
+    ) throws -> Bool {
+        guard let url = existingTranscriptURL(
+            forProjectPath: projectPath,
+            sessionID: sessionID,
+            projectsDirectory: projectsDirectory
+        ) else { return false }
+        switch mode {
+        case .trash:
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+        case .permanent:
+            try FileManager.default.removeItem(at: url)
+        }
+        return true
     }
 
     /// Returns nil when the file is unreadable or holds no visible conversation.

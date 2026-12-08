@@ -128,6 +128,9 @@ final class AppModel {
     /// True when the picker opened because a project was opened, the only case
     /// where remembering the answer makes sense.
     var transcriptImportOffersRemember = false
+    /// Shown when a session's Claude Code transcript could not be moved to the
+    /// Trash, so the session was kept instead of resurfacing on the next import.
+    var sessionDeletionError: String?
     @ObservationIgnored var transcriptWatcher: TranscriptWatcher?
     /// Byte size of each imported session's transcript when it was last read.
     @ObservationIgnored var importedTranscriptSizes: [UUID: Int] = [:]
@@ -615,20 +618,41 @@ final class AppModel {
 
     func deleteSession(_ sessionID: UUID) {
         guard let location = locateSession(sessionID) else { return }
+        let project = projects[location.projectIndex]
+        guard let session = project.sessions.first(where: { $0.id == sessionID }) else { return }
+
         stop(sessionID: sessionID, silently: true)
         runtimeStarts.removeValue(forKey: sessionID)?.cancel()
         runtimeTasks[sessionID]?.cancel()
         runtimeTasks.removeValue(forKey: sessionID)
         runtimes.removeValue(forKey: sessionID)?.terminate()
         stopPluginToolBridge(for: sessionID)
+
+        // Remove Claude Code's transcript too, otherwise auto-sync imports the
+        // deleted conversation again. Keep the session when that fails so it
+        // cannot silently reappear later.
+        do {
+            try ClaudeTranscriptImporter.deleteTranscript(
+                forProjectPath: project.path,
+                sessionID: session.claudeSessionID
+            )
+        } catch {
+            activities[sessionID]?.resetIdle()
+            let message = "“\(session.title)” was kept because its Claude Code transcript could not be moved to the Trash: \(error.localizedDescription)"
+            // The delete alert is being dismissed in this update; presenting a
+            // second alert in the same pass is unreliable on macOS.
+            Task { @MainActor in self.sessionDeletionError = message }
+            return
+        }
+
         staleRuntimeSessions.remove(sessionID)
         activities.removeValue(forKey: sessionID)
         previewBuffers.removeValue(forKey: sessionID)
         previewFlushTasks.removeValue(forKey: sessionID)?.cancel()
         activeTurnIDs.removeValue(forKey: sessionID)
         processedBlockSignatures.removeValue(forKey: sessionID)
+        importedTranscriptSizes.removeValue(forKey: sessionID)
 
-        let project = projects[location.projectIndex]
         let remaining = project.sessions.filter { $0.id != sessionID }
         projects[location.projectIndex].sessions = remaining
         if selectedSessionID == sessionID {

@@ -45,7 +45,18 @@ struct SidebarView: View {
             }
             Button("Cancel", role: .cancel) { pendingDeleteSession = nil }
         } message: { _ in
-            Text("This removes the conversation from Gantry. Your project files are not touched.")
+            Text("This removes the conversation from Gantry and moves its Claude Code transcript to the Trash, so it won’t be imported again. Your project files are not touched.")
+        }
+        .alert(
+            "Couldn’t delete session",
+            isPresented: Binding(
+                get: { app.sessionDeletionError != nil },
+                set: { if !$0 { app.sessionDeletionError = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { app.sessionDeletionError = nil }
+        } message: {
+            Text(app.sessionDeletionError ?? "")
         }
         .alert(
             "Remove project?",

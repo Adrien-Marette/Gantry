@@ -225,6 +225,11 @@ An unreadable state file is copied to `state-unreadable-<timestamp>.json`
 before it can be overwritten, so a recovery attempt does not destroy the
 original.
 
+Deleting a session moves its Claude Code transcript under
+`<config>/projects/` to the macOS Trash, so the conversation cannot be
+re-imported. Project files are never touched; the transcript stays recoverable
+from the Trash.
+
 ## Network and code hosts
 
 - HTTPS is recommended for every provider and code-host URL. HTTP is accepted

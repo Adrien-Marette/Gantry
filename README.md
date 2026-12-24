@@ -2,7 +2,7 @@
 
 A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid Glass. It runs Claude Code in the background and keeps the conversation, project context, streaming output, tool permissions, and AI provider choice in one calm window instead of a terminal.
 
-**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and fixes unreadable gray button labels in Extensions, Graphify, and the provider editor.
+**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and makes the labels on terracotta buttons readable.
 
 ![Gantry welcome](docs/screenshot-welcome.jpg)
 
@@ -16,7 +16,7 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 
 - **Code blocks with `@` no longer freeze Gantry.** Showing a code block that contains `@`, such as `@State`, `@media`, or an email address, could hang the app. The highlighter now always moves forward, and regression tests cover it.
 - **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume`. Gantry also remembers the deletion, so auto-sync does not import the conversation again, even if it was still running or is open in a terminal and Claude Code writes a new transcript. That new file stays on disk, and `claude --resume` may list it. To bring a conversation back, restore its transcript from the Trash, then check it in **Import Conversations…** in the project's **…** menu; deleted conversations start unchecked there. If the transcript cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
-- **Readable button labels.** Some glass buttons in Extensions, Graphify, and the provider editor had gray labels on terracotta. Those labels are now readable in light and dark appearance, including while a button is disabled or Gantry is in the background.
+- **Readable button labels.** Labels on terracotta buttons were hard to read: gray in Extensions, Graphify, and the provider editor, and, in dark appearance, white on buttons such as **Allow once**, **Commit…**, and the send arrow. They now stand out in light and dark appearance.
 
 ## What's new in 0.4.1
 

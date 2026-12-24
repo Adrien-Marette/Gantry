@@ -61,6 +61,72 @@ import Testing
     #expect(session.contextTokens == 1205)
 }
 
+@Test func deletingTranscriptStopsItFromBeingImportedAgain() throws {
+    let root = GantryTestTempRoot.url.appendingPathComponent("delete-\(UUID().uuidString)")
+    let projectPath = "/tmp/Delete Demo"
+    let directory = root.appendingPathComponent(ClaudeTranscriptImporter.encodedName(forProjectPath: projectPath))
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+
+    let sessionID = UUID()
+    let file = directory.appendingPathComponent("\(sessionID.uuidString.lowercased()).jsonl")
+    try #"{"type":"user","message":{"role":"user","content":"hi"}}"#.write(
+        to: file,
+        atomically: true,
+        encoding: .utf8
+    )
+
+    #expect(ClaudeTranscriptImporter.transcriptURLs(
+        forProjectPath: projectPath,
+        excluding: [],
+        projectsDirectory: root
+    ).count == 1)
+
+    let deleted = try ClaudeTranscriptImporter.deleteTranscript(
+        forProjectPath: projectPath,
+        sessionID: sessionID,
+        projectsDirectory: root,
+        mode: .permanent
+    )
+    #expect(deleted)
+    #expect(!FileManager.default.fileExists(atPath: file.path))
+    #expect(ClaudeTranscriptImporter.transcriptURLs(
+        forProjectPath: projectPath,
+        excluding: [],
+        projectsDirectory: root
+    ).isEmpty)
+
+    // Deleting an already absent transcript is a no-op.
+    let deletedAgain = try ClaudeTranscriptImporter.deleteTranscript(
+        forProjectPath: projectPath,
+        sessionID: sessionID,
+        projectsDirectory: root,
+        mode: .permanent
+    )
+    #expect(!deletedAgain)
+}
+
+@Test func deletesUppercaseTranscriptWrittenByClaudeCode() throws {
+    let root = GantryTestTempRoot.url.appendingPathComponent("delete-upper-\(UUID().uuidString)")
+    let projectPath = "/tmp/Uppercase Demo"
+    let directory = root.appendingPathComponent(ClaudeTranscriptImporter.encodedName(forProjectPath: projectPath))
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+
+    let sessionID = UUID()
+    let file = directory.appendingPathComponent("\(sessionID.uuidString).jsonl")
+    try "{}".write(to: file, atomically: true, encoding: .utf8)
+
+    let deleted = try ClaudeTranscriptImporter.deleteTranscript(
+        forProjectPath: projectPath,
+        sessionID: sessionID,
+        projectsDirectory: root,
+        mode: .permanent
+    )
+    #expect(deleted)
+    #expect(!FileManager.default.fileExists(atPath: file.path))
+}
+
 @Test func defaultsConfigDirectoryAndHonoursOverride() {
     let home = URL(fileURLWithPath: "/Users/test")
     #expect(ClaudeTranscriptImporter.projectsDirectory(environment: [:], home: home).path == "/Users/test/.claude/projects")

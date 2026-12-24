@@ -2,7 +2,7 @@
 
 A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid Glass. It runs Claude Code in the background and keeps the conversation, project context, streaming output, tool permissions, and AI provider choice in one calm window instead of a terminal.
 
-**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and makes glass button labels readable.
+**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and makes button labels readable in Extensions, Graphify, and the provider editor.
 
 ![Gantry welcome](docs/screenshot-welcome.jpg)
 
@@ -15,7 +15,7 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 ## What's new in 0.4.2
 
 - **Code blocks with `@` no longer freeze Gantry.** Showing a code block that contains `@`, such as `@State`, `@media`, or an email address, could hang the app. The highlighter now always moves forward, and regression tests cover it.
-- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync no longer re-imports it. If the conversation is still running, in Gantry or in a terminal, stop it first: Claude Code can otherwise write a new transcript, which auto-sync imports again. You can restore the transcript from the Trash. If it cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
+- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync no longer re-imports it. If the conversation is still running in Gantry or open in a terminal, stop it first: Claude Code can otherwise write a new transcript, which auto-sync imports again. You can restore the transcript from the Trash. If it cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
 - **Readable button labels.** Labels on the glass buttons in Extensions, Graphify, and the provider editor were gray on terracotta. They are now readable in light and dark appearance, including while a button is disabled or Gantry is in the background.
 
 ## What's new in 0.4.1

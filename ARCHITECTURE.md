@@ -519,7 +519,9 @@ with a read-only preview and imports only the checked ones. Parsing runs off
 the main actor. Import itself never modifies Claude Code's files. Deleting a
 session instead moves its transcript to the Trash with
 `ClaudeTranscriptImporter.deleteTranscript`, so Claude Code stops listing it
-and auto-sync cannot import the deleted conversation again. If the move fails,
+and auto-sync has nothing left to import. A Claude Code process that still has
+the conversation open can write a new transcript, which auto-sync then imports.
+If the move fails,
 Gantry keeps the session rather than leaving a transcript that would resurface.
 Removing a project leaves its transcripts on disk.
 

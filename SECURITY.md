@@ -226,9 +226,10 @@ before it can be overwritten, so a recovery attempt does not destroy the
 original.
 
 Deleting a session moves its Claude Code transcript under
-`<config>/projects/` to the macOS Trash, so the conversation cannot be
-re-imported. Project files are never touched; the transcript stays recoverable
-from the Trash.
+`<config>/projects/` to the macOS Trash. A Claude Code process that still has
+the conversation open can write a new one, which auto-sync would import again.
+Project files are never touched; the transcript stays recoverable from the
+Trash.
 
 ## Network and code hosts
 

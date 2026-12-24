@@ -637,6 +637,18 @@ final class AppModel {
                 sessionID: session.claudeSessionID
             )
         } catch {
+            // The process is being terminated and its events are no longer
+            // read, so nothing else would end a turn that was still running.
+            if let turnID = activeTurnIDs[sessionID] {
+                finishTurn(
+                    sessionID: sessionID,
+                    turnID: turnID,
+                    result: nil,
+                    error: nil,
+                    stopReason: "Stopped",
+                    wasStopped: true
+                )
+            }
             activities[sessionID]?.resetIdle()
             let message = "“\(session.title)” was kept because its Claude Code transcript could not be moved to the Trash: \(error.localizedDescription)"
             // The delete alert is being dismissed in this update; presenting a

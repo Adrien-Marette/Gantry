@@ -615,6 +615,7 @@ private struct ProviderEditorView: View {
                     Text(isSaving ? "Saving…" : "Save Provider")
                         .font(Typo.captionMedium)
                 }
+                .accentLabel()
             }
             .buttonStyle(.glassProminent)
             .tint(Palette.accent)

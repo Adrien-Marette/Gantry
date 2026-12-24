@@ -155,10 +155,21 @@ gradient, highlight, shadow, or ornamental stroke on top of glass. The single
 accepted stroke is the accent focus ring drawn around the composer's glass
 shape; do not introduce more. Do not stack arbitrary glass panels on content.
 
-The window tint fills glass buttons with the accent, so their labels stay
-system-styled or use `onAccent`. macOS drops that fill while a button is
-disabled or its window is inactive, so a custom label color switches to
-`secondaryInk` then, as `ExtensionsPillButton` does.
+The window tint fills glass buttons with the accent, and macOS draws their
+labels white, which is only about 2.5:1 on the dark accent. Every label on an
+accent fill uses `accentLabel()` instead, placed inside the button's label
+because macOS ignores a color set on the button itself. It is `onAccent` while
+the fill shows and `secondaryInk` where macOS drops the fill: disabled, behind
+a sheet, or in an inactive window.
+
+- Use it only with the accent tint. A sheet attached outside the window's
+  `.tint` does not inherit it, so set the tint on the button there.
+- `.borderedProminent` keeps a dimmed fill while disabled; pass
+  `filledWhenDisabled: true`.
+- A tinted `glassEffect` keeps its tint behind a sheet; drop the tint with
+  `appearsActive`, as the scroll-to-bottom button does.
+- Do not dim these buttons with `.opacity` or draw a fade over them. The lost
+  fill already shows that a button is disabled.
 
 ### Content: flat surfaces
 
@@ -200,6 +211,7 @@ Reuse these before creating a new control:
 | `SurfaceBackground` | Flat card fill plus hairline |
 | `FieldBackground` | Text-field surface |
 | `glassPanel` | The only sanctioned glass surface helper |
+| `accentLabel` | Label color for buttons filled with the accent |
 
 Icon-only buttons always need `.help(...)` and an accessibility label. Labels
 are sentence case.

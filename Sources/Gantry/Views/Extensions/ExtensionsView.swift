@@ -201,9 +201,6 @@ struct ExtensionsView: View {
 // MARK: - Shared components
 
 struct ExtensionsPillButton: View {
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.appearsActive) private var appearsActive
-
     var title: String
     var systemName: String?
     var prominent: Bool = false
@@ -238,9 +235,7 @@ struct ExtensionsPillButton: View {
             Text(title)
                 .font(Typo.captionMedium)
         }
-        // macOS fills every glass pill with the window's accent tint, but only
-        // while it is enabled in an active window; onAccent vanishes without it.
-        .foregroundStyle(isEnabled && !isBusy && appearsActive ? Palette.onAccent : Palette.secondaryInk)
+        .accentLabel()
     }
 }
 

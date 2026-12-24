@@ -124,8 +124,10 @@ struct MenuBarView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Button("Open Gantry") {
+            Button {
                 showMainWindow()
+            } label: {
+                Text("Open Gantry").accentLabel()
             }
             .buttonStyle(.borderedProminent)
             .tint(Palette.accent)
@@ -435,8 +437,10 @@ private struct MenuBarRequestCard: View {
                     .help(item.request.alwaysAllowLabel)
                 }
 
-                Button("Allow once") {
+                Button {
                     onPermission(.allowOnce)
+                } label: {
+                    Text("Allow once").accentLabel()
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Palette.accent)
@@ -502,8 +506,10 @@ private struct MenuBarQuestionForm: View {
 
                 Spacer()
 
-                Button("Send answer") {
+                Button {
                     onSubmit(resolvedAnswers)
+                } label: {
+                    Text("Send answer").accentLabel(filledWhenDisabled: true)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Palette.accent)

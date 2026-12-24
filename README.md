@@ -15,7 +15,7 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 ## What's new in 0.4.2
 
 - **Code blocks with `@` no longer freeze Gantry.** Showing a code block that contains `@`, such as `@State`, `@media`, or an email address, could hang the app. The highlighter now always moves forward, and regression tests cover it.
-- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync no longer re-imports it. If the conversation is still running in Gantry or open in a terminal, stop it first: Claude Code can otherwise write a new transcript, which auto-sync imports again. You can restore the transcript from the Trash. If it cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
+- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume`. Gantry also remembers the deletion, so auto-sync does not import the conversation again, even if it was still running or is open in a terminal and Claude Code writes a new transcript. That new file stays on disk, and `claude --resume` may list it. To bring a conversation back, restore its transcript from the Trash, then check it in **Import Conversations…** in the project's **…** menu; deleted conversations start unchecked there. If the transcript cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
 - **Readable button labels.** Some glass buttons in Extensions, Graphify, and the provider editor had gray labels on terracotta. Those labels are now readable in light and dark appearance, including while a button is disabled or Gantry is in the background.
 
 ## What's new in 0.4.1
@@ -223,7 +223,7 @@ The **Extensions & Mods** page in the sidebar (or `⇧⌘E`) manages the Claude 
 
 ## Storage and privacy
 
-- Session data: `~/Library/Application Support/Gantry/state.json` (mode `0600`)
+- Session data: `~/Library/Application Support/Gantry/state.json` (mode `0600`). For a deleted conversation it keeps only the Claude Code session ID, so auto-sync does not import it again.
 - Claude Code stderr logs: `~/Library/Logs/Gantry/` (files mode `0600`)
 - Provider API keys: macOS Keychain / Apple Passwords internet-password items. They are not stored in Gantry's session data.
 - Code-host access tokens: macOS Keychain internet-password items, one per plugin connection. Code-host metadata and project-to-plugin choices are stored in `state.json`; tokens are not.

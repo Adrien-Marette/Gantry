@@ -127,6 +127,144 @@ import Testing
     #expect(!FileManager.default.fileExists(atPath: file.path))
 }
 
+/// A project whose only chat has a transcript on disk.
+private struct DeletedChatFixture {
+    static let line = #"{"type":"user","message":{"role":"user","content":"hi"}}"#
+    let root = GantryTestTempRoot.url.appendingPathComponent("deleted-chat-\(UUID().uuidString)")
+    let project = Project(path: "/tmp/Deleted Demo", name: "Deleted Demo")
+    let chatID = UUID()
+
+    var file: URL {
+        ClaudeTranscriptImporter.transcriptURL(
+            forProjectPath: project.path,
+            sessionID: chatID,
+            projectsDirectory: root
+        )
+    }
+
+    init() throws {
+        try FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try writeTranscript()
+    }
+
+    /// What a Claude Code process that has the chat open does on its next message.
+    func writeTranscript() throws {
+        try Self.line.write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    func deleteTranscript() throws {
+        try ClaudeTranscriptImporter.deleteTranscript(
+            forProjectPath: project.path,
+            sessionID: chatID,
+            projectsDirectory: root,
+            mode: .permanent
+        )
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func importableNames(deleted: Set<UUID>?, includingDeleted: Bool = false) -> [String] {
+        ClaudeTranscriptImporter.transcriptURLs(
+            forProjectPath: project.path,
+            excluding: ClaudeTranscriptImporter.excludedSessionIDs(
+                projects: [project],
+                deleted: deleted,
+                includingDeleted: includingDeleted
+            ),
+            projectsDirectory: root
+        ).map(\.lastPathComponent)
+    }
+}
+
+@Test func skipsDeletedChatRewrittenByItsExitingProcess() async throws {
+    let chat = try DeletedChatFixture()
+    defer { try? FileManager.default.removeItem(at: chat.root) }
+
+    // Like Claude Code, the fake CLI writes the end of the turn while it exits.
+    let executable = chat.root.appendingPathComponent("fake-claude")
+    try """
+    #!/bin/sh
+    trap 'printf "%s\\n" "$LINE" > "$TRANSCRIPT"; exit 0' TERM
+    echo '{"type":"system","subtype":"init"}'
+    while :; do sleep 0.02; done
+    """.write(to: executable, atomically: false, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+    let runtime = try ClaudeRuntime(configuration: ClaudeLaunchConfiguration(
+        executableURL: executable,
+        workingDirectory: chat.root,
+        claudeSessionID: chat.chatID,
+        resume: false,
+        model: .automatic,
+        permissionMode: .ask,
+        environmentOverrides: ["TRANSCRIPT": chat.file.path, "LINE": DeletedChatFixture.line]
+    ))
+    // The first event means the script is ready for SIGTERM.
+    for await _ in runtime.events { break }
+
+    try chat.deleteTranscript()
+    runtime.terminate()
+    for await _ in runtime.events {}
+
+    // The file is back, so only the remembered ID keeps the chat deleted.
+    #expect(chat.importableNames(deleted: nil) == [chat.file.lastPathComponent])
+    #expect(chat.importableNames(deleted: [chat.chatID]).isEmpty)
+}
+
+@Test func offersDeletedChatContinuedInTerminalOnlyInTheImportWindow() throws {
+    let chat = try DeletedChatFixture()
+    defer { try? FileManager.default.removeItem(at: chat.root) }
+
+    try chat.deleteTranscript()
+    try chat.writeTranscript()
+
+    #expect(chat.importableNames(deleted: [chat.chatID]).isEmpty)
+    #expect(chat.importableNames(deleted: [chat.chatID], includingDeleted: true) == [chat.file.lastPathComponent])
+}
+
+@Test func skipsChatDeletedWhileAnImportWasParsingIt() throws {
+    let chat = try DeletedChatFixture()
+    defer { try? FileManager.default.removeItem(at: chat.root) }
+
+    let parsed = try #require(ClaudeTranscriptImporter.session(fromTranscript: chat.file))
+    let newChat = ChatSession(title: "New in the terminal")
+    var projects = [chat.project]
+    var deleted: Set<UUID>? = [chat.chatID]
+
+    let added = ClaudeTranscriptImporter.add(
+        [parsed, newChat],
+        to: chat.project.id,
+        in: &projects,
+        deleted: &deleted,
+        includingDeleted: false
+    )
+    #expect(added == [newChat])
+    #expect(projects[0].sessions == [newChat])
+    #expect(deleted == [chat.chatID])
+}
+
+@Test func importingRestoredChatForgetsItsDeletion() throws {
+    let chat = try DeletedChatFixture()
+    defer { try? FileManager.default.removeItem(at: chat.root) }
+
+    let restored = try #require(ClaudeTranscriptImporter.session(fromTranscript: chat.file))
+    let stillDeleted = UUID()
+    var projects = [chat.project]
+    var deleted: Set<UUID>? = [chat.chatID, stillDeleted]
+
+    let added = ClaudeTranscriptImporter.add(
+        [restored],
+        to: chat.project.id,
+        in: &projects,
+        deleted: &deleted,
+        includingDeleted: true
+    )
+    #expect(added == [restored])
+    #expect(projects[0].sessions == [restored])
+    #expect(deleted == [stillDeleted])
+}
+
 @Test func defaultsConfigDirectoryAndHonoursOverride() {
     let home = URL(fileURLWithPath: "/Users/test")
     #expect(ClaudeTranscriptImporter.projectsDirectory(environment: [:], home: home).path == "/Users/test/.claude/projects")
@@ -143,6 +281,7 @@ import Testing
     let json = #"{"defaultModel":"automatic","defaultPermissionMode":"ask","showsInspector":true,"sidebarWidth":274}"#
     let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
     #expect(settings.transcriptImport == nil)
+    #expect(settings.deletedClaudeSessionIDs == nil)
 }
 
 @Test func watcherReportsNewTranscript() async throws {

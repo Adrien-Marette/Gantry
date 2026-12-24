@@ -277,8 +277,8 @@ include `ChatSession.modelUsage`, `ChatSession.contextTokens`,
 `ChatSession.contextModelName`, `ChatSession.claudeReportedCostUSD`,
 `Project.pluginID`, `Project.devModPath`, `AppSettings.appearance`,
 `AppSettings.plugins`, `AppSettings.providers`,
-`AppSettings.favoriteMarketplaces`, `AppSettings.modsDirectory`, `AppSettings.transcriptImport`, and
-`Project.autoSyncTranscripts`. State
+`AppSettings.favoriteMarketplaces`, `AppSettings.modsDirectory`, `AppSettings.transcriptImport`,
+`AppSettings.deletedClaudeSessionIDs`, and `Project.autoSyncTranscripts`. State
 written by 0.1.0 must keep decoding.
 
 At launch, the app repairs what it can:
@@ -516,14 +516,21 @@ transcript's byte size differs from the size last read, so a chat imported mid-c
 `AppSettings.transcriptImport` (always, never, or ask) decides, and ask opens
 `TranscriptImportSheet` (also in the project menu), which lists the sessions
 with a read-only preview and imports only the checked ones. Parsing runs off
-the main actor. Import itself never modifies Claude Code's files. Deleting a
-session instead moves its transcript to the Trash with
-`ClaudeTranscriptImporter.deleteTranscript`, so Claude Code stops listing it
-and auto-sync has nothing left to import. A Claude Code process that still has
-the conversation open can write a new transcript, which auto-sync then imports.
-If the move fails,
-Gantry keeps the session rather than leaving a transcript that would resurface.
-Removing a project leaves its transcripts on disk.
+the main actor. Import itself never modifies Claude Code's files.
+
+Deleting a session moves its transcript to the Trash with
+`ClaudeTranscriptImporter.deleteTranscript`, so Claude Code stops listing it.
+That alone does not keep it deleted. A Claude Code process that still has the
+conversation open, such as a turn being terminated or a terminal, writes the
+file again, and an import may already be parsing it. Gantry therefore records
+the Claude Code session ID in `AppSettings.deletedClaudeSessionIDs`.
+`ClaudeTranscriptImporter.excludedSessionIDs` leaves recorded IDs out of every
+automatic import, both when listing files and again in `add` after parsing. The
+import window still lists such a transcript, unchecked, so one restored from
+the Trash can be picked; importing it forgets the ID. Gantry does not remove a
+transcript written after the deletion. If the move to the Trash fails, Gantry
+keeps the session and records nothing, because the text is still on disk.
+Removing a project leaves its transcripts on disk and records nothing.
 
 ## Conversation search
 

@@ -129,7 +129,7 @@ final class AppModel {
     /// where remembering the answer makes sense.
     var transcriptImportOffersRemember = false
     /// Shown when a session's Claude Code transcript could not be moved to the
-    /// Trash, so the session was kept instead of resurfacing on the next import.
+    /// Trash, so the session was kept.
     var sessionDeletionError: String?
     @ObservationIgnored var transcriptWatcher: TranscriptWatcher?
     /// Byte size of each imported session's transcript when it was last read.
@@ -628,9 +628,9 @@ final class AppModel {
         runtimes.removeValue(forKey: sessionID)?.terminate()
         stopPluginToolBridge(for: sessionID)
 
-        // Remove Claude Code's transcript too, otherwise auto-sync imports the
-        // deleted conversation again. Keep the session when that fails so it
-        // cannot silently reappear later.
+        // Remove Claude Code's transcript too, so `claude --resume` stops
+        // listing the conversation. Keep the session when that fails, because
+        // its text is still on disk.
         do {
             try ClaudeTranscriptImporter.deleteTranscript(
                 forProjectPath: project.path,
@@ -644,6 +644,11 @@ final class AppModel {
             Task { @MainActor in self.sessionDeletionError = message }
             return
         }
+
+        // Recorded even when there was no transcript yet: a process that still
+        // has the conversation open can write one, and auto-sync would import it.
+        settings.deletedClaudeSessionIDs = (settings.deletedClaudeSessionIDs ?? [])
+            .union([session.claudeSessionID])
 
         staleRuntimeSessions.remove(sessionID)
         activities.removeValue(forKey: sessionID)

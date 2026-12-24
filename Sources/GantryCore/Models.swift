@@ -657,6 +657,9 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var modsDirectory: String?
     /// Optional so older state decodes; nil means ask.
     public var transcriptImport: TranscriptImportPreference?
+    /// Claude Code session IDs of deleted chats, which automatic imports skip.
+    /// Optional so older state decodes.
+    public var deletedClaudeSessionIDs: Set<UUID>?
 
     public init(
         defaultModel: ModelChoice = .automatic,
@@ -670,7 +673,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
         defaultProviderID: UUID? = nil,
         favoriteMarketplaces: [FavoriteMarketplace]? = nil,
         modsDirectory: String? = nil,
-        transcriptImport: TranscriptImportPreference? = nil
+        transcriptImport: TranscriptImportPreference? = nil,
+        deletedClaudeSessionIDs: Set<UUID>? = nil
     ) {
         self.defaultModel = defaultModel
         self.defaultPermissionMode = defaultPermissionMode
@@ -684,6 +688,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         self.favoriteMarketplaces = favoriteMarketplaces
         self.modsDirectory = modsDirectory
         self.transcriptImport = transcriptImport
+        self.deletedClaudeSessionIDs = deletedClaudeSessionIDs
     }
 }
 

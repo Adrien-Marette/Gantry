@@ -648,6 +648,8 @@ final class AppModel {
                     stopReason: "Stopped",
                     wasStopped: true
                 )
+                // The deletion cut the turn off, so don't list it as finished.
+                activities[sessionID]?.unread = false
             }
             activities[sessionID]?.resetIdle()
             let message = "“\(session.title)” was kept because its Claude Code transcript could not be moved to the Trash: \(error.localizedDescription)"

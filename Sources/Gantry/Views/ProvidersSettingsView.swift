@@ -462,14 +462,12 @@ private struct ProviderEditorView: View {
                     }
 
                     HStack {
-                        Button {
+                        ExtensionsPillButton(
+                            title: "Fill from Claude Code",
+                            systemName: "arrow.down.doc"
+                        ) {
                             importClaudeCodeSettings()
-                        } label: {
-                            Label("Fill from Claude Code", systemImage: "arrow.down.doc")
-                                .font(Typo.micro)
                         }
-                        .buttonStyle(.glass)
-                        .controlSize(.small)
                         .help("Fill the base URL and model fields from ~/.claude/settings.json without importing any secret.")
 
                         Text("Only base URL and model fields are imported.")

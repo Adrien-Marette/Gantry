@@ -156,7 +156,9 @@ accepted stroke is the accent focus ring drawn around the composer's glass
 shape; do not introduce more. Do not stack arbitrary glass panels on content.
 
 The window tint fills glass buttons with the accent, so their labels stay
-system-styled or use `onAccent`; never set a neutral ink on a glass button.
+system-styled or use `onAccent`. macOS drops that fill while a button is
+disabled or its window is inactive, so a custom label color switches to
+`secondaryInk` then, as `ExtensionsPillButton` does.
 
 ### Content: flat surfaces
 

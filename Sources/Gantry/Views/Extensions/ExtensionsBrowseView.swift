@@ -102,21 +102,12 @@ struct ExtensionsBrowseView: View {
             .menuIndicator(.hidden)
             .fixedSize()
 
-            Button {
+            ExtensionsPillButton(
+                title: "Favorites",
+                systemName: favoritesOnly ? "star.fill" : "star"
+            ) {
                 favoritesOnly.toggle()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: favoritesOnly ? "star.fill" : "star")
-                        .font(.system(size: 11, weight: .medium))
-                    Text("Favorites")
-                        .font(Typo.micro)
-                }
-                // The glass pill is accent-filled by the window tint; the
-                // filled vs outlined star carries the on/off state.
-                .foregroundStyle(Palette.onAccent)
             }
-            .buttonStyle(.glass)
-            .controlSize(.small)
             .help(favoritesOnly ? "Show all sources" : "Show favorites only")
 
             Spacer()

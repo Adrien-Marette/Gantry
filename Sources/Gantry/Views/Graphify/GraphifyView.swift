@@ -372,12 +372,14 @@ private struct GraphifyInstallSheet: View {
 
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }
+                Button { dismiss() } label: { Text("Cancel").accentLabel() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
-                Button("Install") {
+                Button {
                     dismiss()
                     Task { await model.install() }
+                } label: {
+                    Text("Install").accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)

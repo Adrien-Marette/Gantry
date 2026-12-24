@@ -214,7 +214,7 @@ struct TranscriptImportSheet: View {
             }
                 .keyboardShortcut(.cancelAction)
                 .buttonStyle(.glass)
-            Button(checked.isEmpty ? "Import" : "Import \(checked.count)") {
+            Button {
                 if remembersChoice { app.setTranscriptImportPreference(.always) }
                 app.importSessions(
                     sessions.filter { checked.contains($0.id) },
@@ -222,6 +222,8 @@ struct TranscriptImportSheet: View {
                     includingDeleted: true
                 )
                 dismiss()
+            } label: {
+                Text(checked.isEmpty ? "Import" : "Import \(checked.count)").accentLabel()
             }
             .keyboardShortcut(.defaultAction)
             .buttonStyle(.glassProminent)

@@ -333,9 +333,11 @@ struct QuestionRequestCard: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            Button("Decline") {
+            Button {
                 focusedField = nil
                 onDecline()
+            } label: {
+                Text("Decline").accentLabel()
             }
             .buttonStyle(.glass)
             .controlSize(.small)
@@ -359,6 +361,7 @@ struct QuestionRequestCard: View {
                         Text("Back")
                             .font(Typo.captionMedium)
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
@@ -375,6 +378,7 @@ struct QuestionRequestCard: View {
                         Image(systemName: "arrow.right")
                             .font(.system(size: 10, weight: .medium))
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
@@ -390,6 +394,7 @@ struct QuestionRequestCard: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 10, weight: .medium))
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)

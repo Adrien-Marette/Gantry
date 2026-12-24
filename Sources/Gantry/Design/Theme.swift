@@ -18,6 +18,9 @@ extension AppearanceMode {
 enum Palette {
     static let accent = dynamic(light: 0xA9472C, dark: 0xE58B6B)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x1A120E)
+    /// Selected segment of a segmented picker: macOS always draws its label
+    /// white, which is unreadable on the dark-mode accent.
+    static let segmentAccent = dynamic(light: 0xA9472C, dark: 0xA9472C)
 
     static let ink = dynamic(light: 0x1F1B16, dark: 0xEFE9DE)
     static let secondaryInk = dynamic(light: 0x5E554A, dark: 0xAAA398)

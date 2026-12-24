@@ -38,6 +38,7 @@ never a literal in a view.
 | --- | --- | --- | --- |
 | `accent` | `#A9472C` | `#E58B6B` | Selection rail, live work, primary action, links, focus |
 | `onAccent` | `#FFFFFF` | `#1A120E` | Content on accent |
+| `segmentAccent` | `#A9472C` | `#A9472C` | Selected segment of a segmented picker |
 | `ink` | `#1F1B16` | `#EFE9DE` | Primary text and icons |
 | `secondaryInk` | `#5E554A` | `#AAA398` | Supporting text |
 | `tertiaryInk` | `#6F665A` | `#8A847A` | Metadata, quiet icons |
@@ -156,8 +157,8 @@ accepted stroke is the accent focus ring drawn around the composer's glass
 shape; do not introduce more. Do not stack arbitrary glass panels on content.
 
 The window tint fills glass buttons with the accent, and macOS draws their
-labels white, which is only about 2.5:1 on the dark accent. Every label on an
-accent fill uses `accentLabel()` instead, placed inside the button's label
+labels white, which is only about 2.5:1 on the dark accent. Every button label
+on an accent fill uses `accentLabel()` instead, placed inside the button's label
 because macOS ignores a color set on the button itself. It is `onAccent` while
 the fill shows and `secondaryInk` where macOS drops the fill: disabled, behind
 a sheet, or in an inactive window.
@@ -170,6 +171,8 @@ a sheet, or in an inactive window.
   `appearsActive`, as the scroll-to-bottom button does.
 - Do not dim these buttons with `.opacity` or draw a fade over them. The lost
   fill already shows that a button is disabled.
+- A segmented picker ignores `accentLabel()` and keeps its selected label white,
+  so tint the picker with `segmentAccent`.
 
 ### Content: flat surfaces
 

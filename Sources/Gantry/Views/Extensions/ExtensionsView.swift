@@ -124,6 +124,7 @@ struct ExtensionsView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .tint(Palette.segmentAccent)
             .labelsHidden()
             .frame(width: 400)
 

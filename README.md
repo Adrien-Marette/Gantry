@@ -2,7 +2,7 @@
 
 A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid Glass. It runs Claude Code in the background and keeps the conversation, project context, streaming output, tool permissions, and AI provider choice in one calm window instead of a terminal.
 
-**Gantry 0.4.1** adds optional Graphify knowledge graphs and an inspector view of sub-agent runs, with a round of review fixes.
+**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and makes glass button labels readable.
 
 ![Gantry welcome](docs/screenshot-welcome.jpg)
 
@@ -11,6 +11,12 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 ![Claude Code permission card](docs/screenshot-permission.jpg)
 
 ![AI providers](docs/screenshot-providers.jpg)
+
+## What's new in 0.4.2
+
+- **Code blocks with `@` no longer freeze Gantry.** Showing a code block that contains `@`, such as `@State`, `@media`, or an email address, could hang the app. The highlighter now always moves forward, and regression tests cover it.
+- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync no longer re-imports it. If the conversation is still running, in Gantry or in a terminal, stop it first: Claude Code can otherwise write a new transcript, which auto-sync imports again. You can restore the transcript from the Trash. If it cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
+- **Readable button labels.** Labels on the glass buttons in Extensions, Graphify, and the provider editor were gray on terracotta. They are now readable in light and dark appearance, including while a button is disabled or Gantry is in the background.
 
 ## What's new in 0.4.1
 
@@ -26,7 +32,7 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 - **Attach files and folders.** Drag files onto the composer or use the paperclip. Attachments become removable chips and their paths are added to the prompt, with Claude's own Read permission still in charge.
 - **Review & Ship.** A session review sheet gathers Claude's file edits with diffs and per-file notes. Notes go back to Claude as one message; **Commit…** commits only the reviewed project files, respects hooks and signing, and never pushes.
 - **Search every conversation.** `⇧⌘F` searches titles, prompts, answers, commands, and file paths across every project and jumps directly to the matching turn.
-- **Import existing Claude Code history.** Opening a project with conversations Claude Code already saved for it (under `~/.claude/projects/` or `$CLAUDE_CONFIG_DIR/projects/`) opens an import window: check the ones to keep, click one to preview it on the right, then **Import**. It is also in each project's **…** menu as **Import Claude Code Conversations…**. Imported chats show their prompts, answers, tool calls, token usage, and estimated cost, and continue in the same Claude Code session. Tick **Remember my choice** in the window to always or never import; turn **Remember import choice** off in **Settings → General** to be asked again. Turn on **Auto-sync Claude Code Conversations** in a project's **…** menu to import new conversations without the window: Gantry watches Claude Code's folder while it is open, so a chat started in the terminal appears on its own within a second or two. Deleting a conversation in Gantry also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync cannot bring it back.
+- **Import existing Claude Code history.** Opening a project with conversations Claude Code already saved for it (under `~/.claude/projects/` or `$CLAUDE_CONFIG_DIR/projects/`) opens an import window: check the ones to keep, click one to preview it on the right, then **Import**. It is also in each project's **…** menu as **Import Claude Code Conversations…**. Imported chats show their prompts, answers, tool calls, token usage, and estimated cost, and continue in the same Claude Code session. Tick **Remember my choice** in the window to always or never import; turn **Remember import choice** off in **Settings → General** to be asked again. Turn on **Auto-sync Claude Code Conversations** in a project's **…** menu to import new conversations without the window: Gantry watches Claude Code's folder while it is open, so a chat started in the terminal appears on its own within a second or two.
 - **Runs in the menu bar.** Closing the window hides Gantry without stopping Claude. The menu bar item shows pending requests, running sessions, and finished turns, and lets you allow or deny actions and answer questions without reopening the window.
 - **Composer and window fixes.** Return sends, Shift-Return inserts a newline at the caret, and window dragging now uses a native drag surface instead of the SwiftUI background gesture.
 

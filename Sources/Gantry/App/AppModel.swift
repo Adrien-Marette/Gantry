@@ -112,7 +112,7 @@ struct SessionActivityItem: Identifiable {
 @MainActor
 @Observable
 final class AppModel {
-    static let appVersion = "0.4.1"
+    static let appVersion = "0.4.2"
 
     var projects: [Project]
     var selectedProjectID: UUID?

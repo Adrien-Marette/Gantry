@@ -284,6 +284,7 @@ Sources/GantryCore/
   ClaudeLocator.swift   CLI discovery and launch arguments
   AppDataStore.swift    Local state and log paths
   MarkdownParser.swift  Dependency-free block Markdown parser
+  CodeSyntax.swift      Pure tokenizer for Markdown code-block syntax highlighting
   ModelPricing.swift    Published per-model pricing and model-aware cost estimation
   ModelContextWindow.swift Context-window sizes used by the composer's context meter
   SessionReview.swift   Completed file edits aggregated for review and Claude notes

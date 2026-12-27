@@ -101,8 +101,10 @@ struct PermissionRequestCard: View {
             }
 
             HStack(spacing: 8) {
-                Button("Deny") {
+                Button {
                     onAction(.deny)
+                } label: {
+                    Text("Deny").accentLabel()
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
@@ -126,8 +128,10 @@ struct PermissionRequestCard: View {
                 Spacer()
 
                 if request.alwaysAllowSuggestion != nil {
-                    Button(request.alwaysAllowLabel) {
+                    Button {
                         onAction(.allowAlways)
+                    } label: {
+                        Text(request.alwaysAllowLabel).accentLabel()
                     }
                     .buttonStyle(.glass)
                     .controlSize(.small)
@@ -143,6 +147,7 @@ struct PermissionRequestCard: View {
                         Image(systemName: "arrow.right")
                             .font(.system(size: 10, weight: .medium))
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)

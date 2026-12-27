@@ -102,19 +102,12 @@ struct ExtensionsBrowseView: View {
             .menuIndicator(.hidden)
             .fixedSize()
 
-            Button {
+            ExtensionsPillButton(
+                title: "Favorites",
+                systemName: favoritesOnly ? "star.fill" : "star"
+            ) {
                 favoritesOnly.toggle()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: favoritesOnly ? "star.fill" : "star")
-                        .font(.system(size: 11, weight: .medium))
-                    Text("Favorites")
-                        .font(Typo.micro)
-                }
-                .foregroundStyle(favoritesOnly ? Palette.accent : Palette.secondaryInk)
             }
-            .buttonStyle(.glass)
-            .controlSize(.small)
             .help(favoritesOnly ? "Show all sources" : "Show favorites only")
 
             Spacer()

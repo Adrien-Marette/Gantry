@@ -31,8 +31,10 @@ struct TranscriptImportSheet: View {
         // The whole window is one Liquid Glass surface; content sits on a flat card inside it.
         .glassEffect(.regular, in: Rectangle())
         .task {
-            sessions = await app.loadImportableSessions(for: projectID)
-            checked = Set(sessions.map(\.id))
+            sessions = await app.loadImportableSessions(for: projectID, includingDeleted: true)
+            // A deleted chat is listed so it can be restored, but only on purpose.
+            let deleted = app.settings.deletedClaudeSessionIDs ?? []
+            checked = Set(sessions.filter { !deleted.contains($0.claudeSessionID) }.map(\.id))
             previewID = sessions.first?.id
             isLoading = false
         }
@@ -212,10 +214,16 @@ struct TranscriptImportSheet: View {
             }
                 .keyboardShortcut(.cancelAction)
                 .buttonStyle(.glass)
-            Button(checked.isEmpty ? "Import" : "Import \(checked.count)") {
+            Button {
                 if remembersChoice { app.setTranscriptImportPreference(.always) }
-                app.importSessions(sessions.filter { checked.contains($0.id) }, into: projectID)
+                app.importSessions(
+                    sessions.filter { checked.contains($0.id) },
+                    into: projectID,
+                    includingDeleted: true
+                )
                 dismiss()
+            } label: {
+                Text(checked.isEmpty ? "Import" : "Import \(checked.count)").accentLabel()
             }
             .keyboardShortcut(.defaultAction)
             .buttonStyle(.glassProminent)

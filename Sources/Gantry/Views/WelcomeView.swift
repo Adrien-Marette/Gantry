@@ -137,6 +137,7 @@ struct WelcomeView: View {
                         Text("Choose a Folder")
                             .font(Typo.ui)
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)

@@ -152,8 +152,10 @@ struct ReviewChangesSheet: View {
 
             CopyButton(text: review.plainText(), showsLabel: true)
 
-            Button("Send notes") {
+            Button {
                 sendNotes()
+            } label: {
+                Text("Send notes").accentLabel()
             }
             .buttonStyle(.glassProminent)
             .tint(Palette.accent)
@@ -161,8 +163,10 @@ struct ReviewChangesSheet: View {
             .help(sendNotesHelp)
 
             if isGitRepository {
-                Button("Commit…") {
+                Button {
                     showingCommit = true
+                } label: {
+                    Text("Commit…").accentLabel()
                 }
                 .buttonStyle(.glass)
                 .disabled(review.isEmpty || commitPlan.isEmpty)
@@ -638,11 +642,11 @@ private struct CommitChangesSheet: View {
         HStack(spacing: 10) {
             Spacer()
             if resultMessage != nil {
-                Button("Done") { dismiss() }
+                Button { dismiss() } label: { Text("Done").accentLabel() }
                     .buttonStyle(.glassProminent)
                     .tint(Palette.accent)
             } else {
-                Button("Cancel") { dismiss() }
+                Button { dismiss() } label: { Text("Cancel").accentLabel() }
                     .buttonStyle(.glass)
                     .disabled(isCommitting)
                 Button {
@@ -655,6 +659,7 @@ private struct CommitChangesSheet: View {
                         }
                         Text(isCommitting ? "Committing…" : "Commit \(plan.paths.count) file\(plan.paths.count == 1 ? "" : "s")")
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)

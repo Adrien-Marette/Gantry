@@ -791,6 +791,7 @@ struct AssistantErrorCard: View {
                         Text("Try again")
                             .font(Typo.micro)
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glass)
                 Spacer()

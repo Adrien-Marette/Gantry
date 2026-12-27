@@ -841,6 +841,7 @@ struct RepositoryPluginSheet: View {
                         Text("Post Comment")
                             .font(Typo.captionMedium)
                     }
+                    .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.accent)
@@ -966,6 +967,7 @@ struct RepositoryPluginSheet: View {
                             Text("Create \(model.pullRequestTerm)")
                                 .font(Typo.captionMedium)
                         }
+                        .accentLabel()
                     }
                     .buttonStyle(.glassProminent)
                     .tint(Palette.accent)

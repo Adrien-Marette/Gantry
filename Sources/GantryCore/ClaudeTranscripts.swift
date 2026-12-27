@@ -70,6 +70,40 @@ public enum ClaudeTranscriptImporter {
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
+    /// Session IDs an import leaves out: chats Gantry already holds and, unless
+    /// `includingDeleted`, chats deleted in Gantry. A Claude Code process that
+    /// still has a deleted chat open can write its transcript again at any time.
+    public static func excludedSessionIDs(
+        projects: [Project],
+        deleted: Set<UUID>?,
+        includingDeleted: Bool
+    ) -> Set<UUID> {
+        let held = Set(projects.flatMap(\.sessions).map(\.claudeSessionID))
+        return includingDeleted ? held : held.union(deleted ?? [])
+    }
+
+    /// Adds parsed sessions to a project and returns the added ones. Chats can
+    /// be imported or deleted while a transcript is parsed, so the exclusions
+    /// apply again here. Importing a deleted chat forgets its deletion.
+    public static func add(
+        _ sessions: [ChatSession],
+        to projectID: UUID,
+        in projects: inout [Project],
+        deleted: inout Set<UUID>?,
+        includingDeleted: Bool
+    ) -> [ChatSession] {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return [] }
+        let excluded = excludedSessionIDs(
+            projects: projects,
+            deleted: deleted,
+            includingDeleted: includingDeleted
+        )
+        let added = sessions.filter { !excluded.contains($0.claudeSessionID) }
+        projects[index].sessions += added
+        deleted?.subtract(added.map(\.claudeSessionID))
+        return added
+    }
+
     /// The transcript file Claude Code writes for one session.
     public static func transcriptURL(
         forProjectPath projectPath: String,
@@ -111,9 +145,9 @@ public enum ClaudeTranscriptImporter {
         }
     }
 
-    /// Removes a session's transcript so Claude Code no longer lists it and a
-    /// later import cannot bring the deleted conversation back. Returns false
-    /// when the session has no transcript on disk yet.
+    /// Removes a session's transcript so Claude Code no longer lists it. That
+    /// alone does not keep the chat deleted; see `excludedSessionIDs`. Returns
+    /// false when the session has no transcript on disk yet.
     @discardableResult
     public static func deleteTranscript(
         forProjectPath projectPath: String,

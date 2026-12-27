@@ -470,6 +470,7 @@ private struct PluginConnectionEditor: View {
                     Text(isWorking ? "Verifying…" : "Verify & Connect")
                         .font(Typo.captionMedium)
                 }
+                .accentLabel()
             }
             .buttonStyle(.glassProminent)
             .tint(Palette.accent)

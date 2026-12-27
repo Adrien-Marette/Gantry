@@ -21,15 +21,22 @@ extension AppModel {
     }
 
     /// Transcripts of this project that no Gantry session (including Gantry's own) owns yet.
-    func importableTranscriptURLs(for projectID: UUID) -> [URL] {
+    /// Only the import window includes deleted chats, so one restored from the Trash can be picked.
+    func importableTranscriptURLs(for projectID: UUID, includingDeleted: Bool = false) -> [URL] {
         guard let project = projects.first(where: { $0.id == projectID }) else { return [] }
-        let known = Set(projects.flatMap(\.sessions).map(\.claudeSessionID))
-        return ClaudeTranscriptImporter.transcriptURLs(forProjectPath: project.path, excluding: known)
+        return ClaudeTranscriptImporter.transcriptURLs(
+            forProjectPath: project.path,
+            excluding: ClaudeTranscriptImporter.excludedSessionIDs(
+                projects: projects,
+                deleted: settings.deletedClaudeSessionIDs,
+                includingDeleted: includingDeleted
+            )
+        )
     }
 
     /// Parses transcripts away from the main thread; they can be large.
-    func loadImportableSessions(for projectID: UUID) async -> [ChatSession] {
-        let urls = importableTranscriptURLs(for: projectID)
+    func loadImportableSessions(for projectID: UUID, includingDeleted: Bool = false) async -> [ChatSession] {
+        let urls = importableTranscriptURLs(for: projectID, includingDeleted: includingDeleted)
         let model = settings.defaultModel
         let mode = settings.defaultPermissionMode
         let providerID = defaultProviderID
@@ -46,19 +53,20 @@ extension AppModel {
         return sessions.sorted { $0.updatedAt > $1.updatedAt }
     }
 
-    /// Adds sessions to the project, skipping any imported meanwhile, and reports the count in the toast.
-    func importSessions(_ sessions: [ChatSession], into projectID: UUID) {
-        var imported = 0
-        if let index = projects.firstIndex(where: { $0.id == projectID }) {
-            let current = Set(projects.flatMap(\.sessions).map(\.claudeSessionID))
-            for session in sessions where !current.contains(session.claudeSessionID) {
-                projects[index].sessions.append(session)
-                activities[session.id] = SessionActivity()
-                imported += 1
-            }
-            scheduleSave()
+    /// Adds sessions to the project, skipping any imported or deleted meanwhile, and reports the count in the toast.
+    func importSessions(_ sessions: [ChatSession], into projectID: UUID, includingDeleted: Bool = false) {
+        let added = ClaudeTranscriptImporter.add(
+            sessions,
+            to: projectID,
+            in: &projects,
+            deleted: &settings.deletedClaudeSessionIDs,
+            includingDeleted: includingDeleted
+        )
+        for session in added {
+            activities[session.id] = SessionActivity()
         }
-        let summary = "Imported \(imported) conversation\(imported == 1 ? "" : "s")"
+        scheduleSave()
+        let summary = "Imported \(added.count) conversation\(added.count == 1 ? "" : "s")"
         transcriptImportStatus = (summary, false)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))

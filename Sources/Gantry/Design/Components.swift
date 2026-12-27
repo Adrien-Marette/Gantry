@@ -54,6 +54,31 @@ struct GantryLockup: View {
     }
 }
 
+/// Label color for a button that macOS fills with the accent. The system label
+/// stays white, which is unreadable on the dark-mode accent, and the fill goes
+/// away in an inactive window, where `onAccent` would be unreadable instead.
+private struct AccentLabel: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.appearsActive) private var appearsActive
+
+    var filledWhenDisabled: Bool
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(
+            appearsActive && (isEnabled || filledWhenDisabled) ? Palette.onAccent : Palette.secondaryInk
+        )
+    }
+}
+
+extension View {
+    /// Goes inside the button's label: macOS ignores a color set on the button
+    /// itself while the accent fill shows. Glass drops the fill when disabled;
+    /// `.borderedProminent` only dims it, so pass `filledWhenDisabled` there.
+    func accentLabel(filledWhenDisabled: Bool = false) -> some View {
+        modifier(AccentLabel(filledWhenDisabled: filledWhenDisabled))
+    }
+}
+
 /// The live state of a turn. Uses the system indeterminate progress view so
 /// the motion matches the rest of macOS and stops with reduce motion.
 struct LiveIndicator: View {
@@ -301,9 +326,12 @@ private struct ImagePreviewSheet: View {
                         .font(.system(size: 11, weight: .semibold))
                         .frame(width: 14, height: 14)
                         .padding(5)
+                        .accentLabel()
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
+                // The transcript import preview has no window tint to inherit.
+                .tint(Palette.accent)
                 .keyboardShortcut(.cancelAction)
                 .help("Close (Esc)")
                 .accessibilityLabel("Close preview")

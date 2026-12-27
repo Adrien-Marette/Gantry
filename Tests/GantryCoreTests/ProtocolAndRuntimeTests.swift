@@ -174,6 +174,7 @@ import Testing
     var project = Project(path: "/tmp/project", name: "Project", pluginID: plugin.id)
     project.sessions = [session]
     project.devModPath = "/tmp/project"
+    let deletedChatID = UUID()
     let snapshot = AppSnapshot(
         projects: [project],
         selectedProjectID: project.id,
@@ -186,7 +187,8 @@ import Testing
             favoriteMarketplaces: [
                 FavoriteMarketplace(name: "official", source: "repo:owner/market")
             ],
-            modsDirectory: "/tmp/Gantry Mods"
+            modsDirectory: "/tmp/Gantry Mods",
+            deletedClaudeSessionIDs: [deletedChatID]
         )
     )
 
@@ -201,6 +203,7 @@ import Testing
     #expect(loaded.settings.plugins?.first?.accountName == "octocat")
     #expect(loaded.settings.favoriteMarketplaces?.first?.source == "repo:owner/market")
     #expect(loaded.settings.modsDirectory == "/tmp/Gantry Mods")
+    #expect(loaded.settings.deletedClaudeSessionIDs == [deletedChatID])
     #expect(loaded.projects[0].pluginID == plugin.id)
     #expect(loaded.projects[0].devModPath == "/tmp/project")
     #expect(loaded.selectedSessionID == session.id)

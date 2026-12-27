@@ -5,6 +5,7 @@ import GantryCore
 struct ChatWorkspaceView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.appearsActive) private var appearsActive
 
     var session: ChatSession
     var project: Project
@@ -355,13 +356,19 @@ struct ChatWorkspaceView: View {
                         isUserScrolling = phase == .interacting || phase == .decelerating
                     }
                     .overlay(alignment: .bottom) {
+                        // Below the scroll button, or it washes out the label.
+                        bottomFade
+                            .allowsHitTesting(false)
+                    }
+                    .overlay(alignment: .bottom) {
                         if !isAtBottom, !session.turns.isEmpty {
                             Image(systemName: "arrow.down")
                                 .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .accentLabel()
                                 .frame(width: 40, height: 40)
-                                // Same tinted glass as the send button (.glassProminent).
-                                .glassEffect(.regular.tint(Palette.accent), in: .circle)
+                                // Same tinted glass as the send button (.glassProminent),
+                                // which loses its tint behind a sheet; this one wouldn't.
+                                .glassEffect(.regular.tint(appearsActive ? Palette.accent : nil), in: .circle)
                                 .overlay {
                                     ScrollPassthroughClickTarget(toolTip: "Scroll to bottom") {
                                         scrollToBottom(proxy, animated: true)
@@ -396,9 +403,6 @@ struct ChatWorkspaceView: View {
                         }
                     }
                 }
-
-                bottomFade
-                    .allowsHitTesting(false)
 
                 dock
                     .padding(.horizontal, 32)
@@ -906,6 +910,7 @@ struct ProjectLandingView: View {
                     .font(Typo.ui)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
+                    .accentLabel()
             }
             .buttonStyle(.glassProminent)
             .tint(Palette.accent)

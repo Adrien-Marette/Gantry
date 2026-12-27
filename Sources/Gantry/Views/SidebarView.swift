@@ -45,7 +45,7 @@ struct SidebarView: View {
             }
             Button("Cancel", role: .cancel) { pendingDeleteSession = nil }
         } message: { _ in
-            Text("This removes the conversation from Gantry and moves its Claude Code transcript to the Trash, so it won’t be imported again. Your project files are not touched.")
+            Text("This removes the conversation from Gantry and moves its Claude Code transcript to the Trash. Gantry won’t import it again unless you pick it in Import Conversations. Your project files are not touched.")
         }
         .alert(
             "Couldn’t delete session",

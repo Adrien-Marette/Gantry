@@ -524,6 +524,7 @@ struct ComposerView: View {
                         .font(.system(size: 10, weight: .semibold))
                         .frame(width: 16, height: 16)
                         .padding(7)
+                        .accentLabel()
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -537,12 +538,12 @@ struct ComposerView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 16, height: 16)
                         .padding(7)
+                        .accentLabel()
                 }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.circle)
                 .tint(Palette.accent)
                 .disabled(!canSend)
-                .opacity(canSend ? 1 : 0.45)
                 .help("Send")
                 .accessibilityLabel("Send message")
             }

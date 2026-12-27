@@ -67,6 +67,7 @@ private struct GeneralSettingsView: View {
                         }
                         .labelsHidden()
                         .pickerStyle(.segmented)
+                        .tint(Palette.segmentAccent)
                         .frame(width: 210)
                         .accessibilityLabel("Appearance")
                     }

@@ -2,7 +2,7 @@
 
 A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid Glass. It runs Claude Code in the background and keeps the conversation, project context, streaming output, tool permissions, and AI provider choice in one calm window instead of a terminal.
 
-**Gantry 0.4.1** adds optional Graphify knowledge graphs and an inspector view of sub-agent runs, with a round of review fixes.
+**Gantry 0.4.2** fixes a freeze on code blocks that contain `@`, keeps deleted conversations deleted, and makes the labels on terracotta buttons readable.
 
 ![Gantry welcome](docs/screenshot-welcome.jpg)
 
@@ -11,6 +11,12 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 ![Claude Code permission card](docs/screenshot-permission.jpg)
 
 ![AI providers](docs/screenshot-providers.jpg)
+
+## What's new in 0.4.2
+
+- **Code blocks with `@` no longer freeze Gantry.** Showing a code block that contains `@`, such as `@State`, `@media`, or an email address, could hang the app. The highlighter now always moves forward, and regression tests cover it.
+- **Deleted conversations stay deleted.** Deleting a conversation in Gantry now also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume`. Gantry also remembers the deletion, so auto-sync does not import the conversation again, even if it was still running or is open in a terminal and Claude Code writes a new transcript. That new file stays on disk, and `claude --resume` may list it. To bring a conversation back, restore its transcript from the Trash, then check it in **Import Conversations…** in the project's **…** menu; deleted conversations start unchecked there. If the project is no longer in the sidebar, reopen it first with **Open Project…** (`⌘O`). If the transcript cannot be moved, Gantry keeps the conversation and tells you why. Removing a project still leaves its transcripts on disk.
+- **Readable button labels.** Labels on terracotta were hard to read: gray on buttons in Extensions, Graphify, and the provider editor, and, in dark appearance, white on the selected Extensions tab and on buttons such as **Allow once**, **Commit…**, and the send arrow. They now stand out in light and dark appearance.
 
 ## What's new in 0.4.1
 
@@ -26,7 +32,7 @@ A native macOS workspace for **Claude Code** — built with SwiftUI and Liquid G
 - **Attach files and folders.** Drag files onto the composer or use the paperclip. Attachments become removable chips and their paths are added to the prompt, with Claude's own Read permission still in charge.
 - **Review & Ship.** A session review sheet gathers Claude's file edits with diffs and per-file notes. Notes go back to Claude as one message; **Commit…** commits only the reviewed project files, respects hooks and signing, and never pushes.
 - **Search every conversation.** `⇧⌘F` searches titles, prompts, answers, commands, and file paths across every project and jumps directly to the matching turn.
-- **Import existing Claude Code history.** Opening a project with conversations Claude Code already saved for it (under `~/.claude/projects/` or `$CLAUDE_CONFIG_DIR/projects/`) opens an import window: check the ones to keep, click one to preview it on the right, then **Import**. It is also in each project's **…** menu as **Import Claude Code Conversations…**. Imported chats show their prompts, answers, tool calls, token usage, and estimated cost, and continue in the same Claude Code session. Tick **Remember my choice** in the window to always or never import; turn **Remember import choice** off in **Settings → General** to be asked again. Turn on **Auto-sync Claude Code Conversations** in a project's **…** menu to import new conversations without the window: Gantry watches Claude Code's folder while it is open, so a chat started in the terminal appears on its own within a second or two. Deleting a conversation in Gantry also moves its Claude Code transcript to the Trash, so it disappears from `claude --resume` and auto-sync cannot bring it back.
+- **Import existing Claude Code history.** Opening a project with conversations Claude Code already saved for it (under `~/.claude/projects/` or `$CLAUDE_CONFIG_DIR/projects/`) opens an import window: check the ones to keep, click one to preview it on the right, then **Import**. It is also in each project's **…** menu as **Import Claude Code Conversations…**. Imported chats show their prompts, answers, tool calls, token usage, and estimated cost, and continue in the same Claude Code session. Tick **Remember my choice** in the window to always or never import; turn **Remember import choice** off in **Settings → General** to be asked again. Turn on **Auto-sync Claude Code Conversations** in a project's **…** menu to import new conversations without the window: Gantry watches Claude Code's folder while it is open, so a chat started in the terminal appears on its own within a second or two.
 - **Runs in the menu bar.** Closing the window hides Gantry without stopping Claude. The menu bar item shows pending requests, running sessions, and finished turns, and lets you allow or deny actions and answer questions without reopening the window.
 - **Composer and window fixes.** Return sends, Shift-Return inserts a newline at the caret, and window dragging now uses a native drag surface instead of the SwiftUI background gesture.
 
@@ -217,7 +223,7 @@ The **Extensions & Mods** page in the sidebar (or `⇧⌘E`) manages the Claude 
 
 ## Storage and privacy
 
-- Session data: `~/Library/Application Support/Gantry/state.json` (mode `0600`)
+- Session data: `~/Library/Application Support/Gantry/state.json` (mode `0600`). For a deleted conversation it keeps only the Claude Code session ID, so auto-sync does not import it again.
 - Claude Code stderr logs: `~/Library/Logs/Gantry/` (files mode `0600`)
 - Provider API keys: macOS Keychain / Apple Passwords internet-password items. They are not stored in Gantry's session data.
 - Code-host access tokens: macOS Keychain internet-password items, one per plugin connection. Code-host metadata and project-to-plugin choices are stored in `state.json`; tokens are not.
